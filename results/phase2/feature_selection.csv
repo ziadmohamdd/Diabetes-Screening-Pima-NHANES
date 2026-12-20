@@ -1,0 +1,8 @@
+method,n selected (full dev),selected (full dev),nested CV AUC (LR)
+Filter: mutual information,14,"Pregnancies, Glucose, BloodPressure, SkinThickness, BMI, Insulin2h, DiabetesPedigreeFunction, InsulinFasting, Waist, SystolicBP, TotalCholesterol, HDL, Triglycerides, FamilyHistory",0.9165334018597692
+Wrapper: forward SFS,4,"Pregnancies, Glucose, BMI, Age",0.9193161280106585
+Wrapper: backward SFS,4,"Pregnancies, Glucose, BMI, Age",0.9193161280106585
+Embedded: L1,8,"Pregnancies, Glucose, BloodPressure, SkinThickness, BMI, Age, DiabetesPedigreeFunction, FamilyHistory",0.9182014472455651
+Embedded: L2,5,"Pregnancies, Glucose, SkinThickness, BMI, Age",0.9173099551711521
+Embedded: Elastic Net,12,"Pregnancies, Glucose, BloodPressure, SkinThickness, BMI, Age, DiabetesPedigreeFunction, SystolicBP, TotalCholesterol, HDL, Triglycerides, FamilyHistory",0.9173503611971106
+Exhaustive optimum,3,"Pregnancies, Glucose, Waist",

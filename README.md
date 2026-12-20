@@ -12,6 +12,21 @@ The final model is logistic regression on **4 routine measurements** (pregnancie
 
 📄 **Full report:** [`docs/phase1_report.html`](docs/phase1_report.html) (download and open in a browser) · **Technical documentation:** [`Diabetes_Prediction_Pima_Indians_–_Phase_1_Technical_Documentation.md`](Diabetes_Prediction_Pima_Indians_–_Phase_1_Technical_Documentation.md)
 
+## Phase 2: merged Pima + NHANES cohort and metaheuristic-tuned neural models
+
+Phase 2 stacks the Pima data with **1,604 women aged 21 or older from NHANES 2005–2008** who took the same 2-hour glucose test. The merged set has **2,372 patients and 15 measurements** plus a source flag. On it, an RBF network, LVQ1, a feedforward MLP, an Elman feedback network and ANFIS are each run with defaults and tuned by **PSO, a GA and random search** with the same budget, inside nested CV with a locked test set.
+
+| Question | Answer |
+|---|---|
+| Does metaheuristic tuning help? | Mostly where the default is poor: MLP +0.065 AUC (underfits), Elman +0.051 and ANFIS +0.044 (overfit), RBF +0.017, LVQ no reliable gain. |
+| Is PSO the better searcher? | For RBF, yes, over 10 seeds (Wilcoxon p = 0.010 vs GA, 0.002 vs random), but only by 0.001–0.002 AUC. No difference for LVQ. |
+| Best model? | Logistic regression ties the best tuned networks: CV AUC 0.918, **test AUC 0.910** (95% CI 0.874–0.943), accuracy 89.5%; 55 of 71 diabetics found at the screening threshold. |
+| Does it transfer between cohorts? | Trained on NHANES and tested on Pima, logistic regression loses 0.056 AUC; the networks lose 0.13–0.20. |
+
+📄 **Paper:** [`paper/phase2/pimalens2_ieee.tex`](paper/phase2/pimalens2_ieee.tex) · **Documentation:** [`docs/PimaLens_Phase2_Technical_Documentation.pdf`](docs/PimaLens_Phase2_Technical_Documentation.pdf) · **Notebook:** [`phase2.ipynb`](phase2.ipynb) · **Models (from scratch):** [`phase2_models.py`](phase2_models.py) · **Slides:** [`presentation/`](presentation/)
+
+The merged file is rebuilt from the 24 raw CDC files by [`data/build_merged.py`](data/build_merged.py). HbA1c, fasting glucose and the diagnosis question define the NHANES label and are never used as inputs.
+
 ---
 
 ## Why this project exists
@@ -51,11 +66,17 @@ Re-estimated honestly with nested cross-validation, the old pipeline scores **75
 ## Repository layout
 
 ```
-├── phase1.ipynb                     # executed notebook, the source of every number
+├── phase1.ipynb                     # Phase 1 executed notebook
+├── phase2.ipynb                     # Phase 2 executed notebook (merged cohort, tuned networks)
+├── phase2_models.py                 # RBF, LVQ1, Elman, ANFIS, FCM, SOM, PSO/GA tuners
+├── paper/                           # IEEE papers (Phase 1 PDF + source, Phase 2 source + figures)
+├── presentation/                    # Phase 2 slides and video script
 ├── docs/phase1_report.html          # designed technical report with embedded figures
 ├── Diabetes_Prediction_..._Documentation.md
 ├── data/
 │   ├── pima_indians_diabetes.csv    # verified raw data (768 patients)
+│   ├── nhanes_2005_2006/, nhanes_2007_2008/  # raw CDC .xpt files
+│   ├── build_merged.py              # builds merged_pima_nhanes.csv
 │   └── provenance/                  # OpenML ARFF + metadata, UCI mirror, pima.info
 ├── results/                         # CSV tables written by the notebook
 ├── archive/                         # the original notebook and documentation, kept as evidence
@@ -85,7 +106,7 @@ The Pima Indians Diabetes Database comes from the National Institute of Diabetes
 ## Limitations
 
 - The test set is small (154 patients), so test metrics carry wide intervals. The cross-validated estimates are more stable.
-- One cohort of one population: no external validation.
+- Phase 1 uses one cohort of one population. Phase 2 adds NHANES, but the two cohorts define diabetes differently and the NHANES sample is unweighted.
 
 ## References
 
