@@ -1,4 +1,4 @@
-# PimaLens Phase 2: Technical Documentation
+# Diabetes Screening on Pima and NHANES, Phase 2: Technical Documentation
 
 **Diabetes screening on a merged Pima + NHANES cohort, with metaheuristic tuning of RBF, LVQ, MLP, Elman and ANFIS models.**
 
@@ -9,6 +9,8 @@ AID427 New Trends in Data Science · Faculty of Computer Science and Information
 | Ziad Elsayed Fouad | 320230025 |
 | Mohamed Adham Elhadidi | 320230001 |
 | Mohamed Hussien Kamal | 320230008 |
+
+Code and data: https://github.com/ziadmohamdd/Diabetes-Screening-Pima-NHANES
 
 This document covers Phase I and Phase II together, as the cover sheet asks. Section numbers in square brackets, such as [§8], point to sections of `phase2.ipynb`. Every number below comes from the executed notebook (run of 2026-12-21, 9.2 minutes on 18 workers) and the tables it writes to `results/phase2/`.
 

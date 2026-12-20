@@ -1,6 +1,20 @@
-# PimaLens
+# Diabetes Screening on Pima and NHANES
 
-**Leakage-free diabetes screening on the Pima Indians dataset.** The project audits where the data came from, then compares dimensionality reduction, feature selection and metaheuristic search under one nested cross-validation protocol.
+**Leakage-free machine learning for type 2 diabetes screening, from one small cohort to a merged two-cohort benchmark.** The project was built in two phases for the course AID427 New Trends in Data Science (E-JUST):
+
+- **Phase 1 (PimaLens):** audits the Pima Indians dataset, removes the leakage behind an earlier 87.8% accuracy claim, and compares dimensionality reduction, wrapper and embedded feature selection, and GA vs binary PSO subset search under nested cross-validation.
+- **Phase 2:** merges Pima with 1,604 NHANES 2005–2008 women into a 2,372-patient, 15-measurement cohort and benchmarks RBF, LVQ1, MLP, Elman and ANFIS models tuned by PSO, a GA and random search against untuned defaults and logistic regression.
+
+Team: Ziad Elsayed Fouad, Mohamed Adham Elhadidi, Mohamed Hussien Kamal.
+
+| | Phase 1 | Phase 2 |
+|---|---|---|
+| Notebook | [`phase1.ipynb`](phase1.ipynb) | [`phase2.ipynb`](phase2.ipynb) |
+| IEEE paper | [`paper/PimaLens_IEEE_Paper.pdf`](paper/PimaLens_IEEE_Paper.pdf) | [`paper/phase2/pimalens2_ieee.tex`](paper/phase2/pimalens2_ieee.tex) |
+| Documentation | [`docs/PimaLens_Phase1_Technical_Documentation.pdf`](docs/PimaLens_Phase1_Technical_Documentation.pdf) | [`docs/PimaLens_Phase2_Technical_Documentation.pdf`](docs/PimaLens_Phase2_Technical_Documentation.pdf) |
+| Report / slides | [`docs/phase1_report.html`](docs/phase1_report.html) | [`presentation/`](presentation/) |
+
+## Phase 1: Pima Indians only
 
 The final model is logistic regression on **4 routine measurements** (pregnancies, 2-hour glucose, BMI, diabetes pedigree function):
 
@@ -10,7 +24,6 @@ The final model is logistic regression on **4 routine measurements** (pregnancie
 | Accuracy | **79.2% ± 1.9** | 69.5% at threshold 0.5 |
 | Recall at screening threshold 0.235 | 85.0% | **88.9%** (48 of 54 diabetics) |
 
-📄 **Full report:** [`docs/phase1_report.html`](docs/phase1_report.html) (download and open in a browser) · **Technical documentation:** [`Diabetes_Prediction_Pima_Indians_–_Phase_1_Technical_Documentation.md`](Diabetes_Prediction_Pima_Indians_–_Phase_1_Technical_Documentation.md)
 
 ## Phase 2: merged Pima + NHANES cohort and metaheuristic-tuned neural models
 
@@ -29,7 +42,7 @@ The merged file is rebuilt from the 24 raw CDC files by [`data/build_merged.py`]
 
 ---
 
-## Why this project exists
+## Why Phase 1 exists
 
 An earlier version of this notebook reported **87.8% accuracy and 0.942 AUC**. The audit in this repository shows those numbers came from data leakage:
 
@@ -39,7 +52,7 @@ An earlier version of this notebook reported **87.8% accuracy and 0.942 AUC**. T
 
 Re-estimated honestly with nested cross-validation, the old pipeline scores **75.9% accuracy and 0.829 AUC**. The corrected 79% cross-validated accuracy matches the 77–80% range of published single-classifier studies on this dataset.
 
-## Key findings
+## Phase 1 key findings
 
 | Question | Answer |
 |---|---|
@@ -49,7 +62,7 @@ Re-estimated honestly with nested cross-validation, the old pipeline scores **75
 | Is the final model overfitted? | No. Training AUC is 0.850 and out-of-fold AUC 0.847. The learning curve plateaus at ~0.845. Tree ensembles overfit (train AUC ~0.98) without improving validation AUC. |
 | Why is test lower than CV? | Every pipeline drops 0.016–0.038 AUC on this particular 154-patient split. The drop comes from the split, not from overfitting. |
 
-## What's inside
+## Phase 1 methods
 
 | Rubric area | Implementation |
 |---|---|
@@ -71,8 +84,7 @@ Re-estimated honestly with nested cross-validation, the old pipeline scores **75
 ├── phase2_models.py                 # RBF, LVQ1, Elman, ANFIS, FCM, SOM, PSO/GA tuners
 ├── paper/                           # IEEE papers (Phase 1 PDF + source, Phase 2 source + figures)
 ├── presentation/                    # Phase 2 slides and video script
-├── docs/phase1_report.html          # designed technical report with embedded figures
-├── Diabetes_Prediction_..._Documentation.md
+├── docs/                            # technical documentation PDFs (both phases) and the Phase 1 report
 ├── data/
 │   ├── pima_indians_diabetes.csv    # verified raw data (768 patients)
 │   ├── nhanes_2005_2006/, nhanes_2007_2008/  # raw CDC .xpt files
@@ -85,16 +97,18 @@ Re-estimated honestly with nested cross-validation, the old pipeline scores **75
 
 ## Reproduce
 
-Requires Python 3.13. A full run takes about 10 minutes on a 20-thread CPU.
+Requires Python 3.13. Phase 1 runs in about 10 minutes and Phase 2 in about 9 minutes on a 20-thread CPU.
 
 ```bash
 python -m venv .venv
 # Windows
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace phase1.ipynb --ExecutePreprocessor.timeout=-1
+.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace phase2.ipynb --ExecutePreprocessor.timeout=-1
 # macOS / Linux
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m nbconvert --to notebook --execute --inplace phase1.ipynb --ExecutePreprocessor.timeout=-1
+.venv/bin/python -m nbconvert --to notebook --execute --inplace phase2.ipynb --ExecutePreprocessor.timeout=-1
 ```
 
 All randomness is seeded. Two consecutive runs produced identical tables; only runtimes differed.
@@ -102,6 +116,8 @@ All randomness is seeded. Two consecutive runs produced identical tables; only r
 ## Data
 
 The Pima Indians Diabetes Database comes from the National Institute of Diabetes and Digestive and Kidney Diseases and was donated to UCI by V. Sigillito in 1990: 768 women of Pima heritage aged 21 or older, 268 with diabetes. The copy used here is [OpenML dataset 37](https://www.openml.org/d/37). Its MD5 (`3cbaa3e54586aa88cf6aacb4033e4470`) is checked against the checksum OpenML publishes every time the notebook runs.
+
+NHANES 2005–2006 and 2007–2008 come from the CDC National Health and Nutrition Examination Survey (public-use .xpt files, kept under `data/`). Phase 2 keeps non-pregnant women aged 21 or older with an oral glucose tolerance test and labels diabetes by the ADA rule (fasting glucose ≥ 126 mg/dL, HbA1c ≥ 6.5% or a prior diagnosis).
 
 ## Limitations
 

@@ -382,7 +382,7 @@ Gradient boosting & trees $\in\{100,150,250\}$; rate $\in\{0.03,0.05,0.1\}$; dep
 For each outer fold we compute accuracy, error rate, precision, recall (sensitivity), specificity, F1 and ROC-AUC on the validation part, and accuracy and AUC on the training part for the over/underfitting analysis. The locked test set is scored once for the finalist at the default threshold of 0.5 and at the screening threshold, with 2,000-sample bootstrap intervals.
 
 \subsection{Implementation}
-The study runs in one Jupyter notebook on Python 3.13 with scikit-learn 1.9.1, umap-learn 0.6.0, NumPy 2.3.5 and pandas 3.1.1. A complete run takes about 9.5 minutes on a 20-thread desktop CPU, and two consecutive runs produced identical tables. Code, data, the executed notebook and these figures are public at \url{https://github.com/ziadmohamdd/PimaLens}.
+The study runs in one Jupyter notebook on Python 3.13 with scikit-learn 1.9.1, umap-learn 0.6.0, NumPy 2.3.5 and pandas 3.1.1. A complete run takes about 9.5 minutes on a 20-thread desktop CPU, and two consecutive runs produced identical tables. Code, data, the executed notebook and these figures are public at \url{https://github.com/ziadmohamdd/Diabetes-Screening-Pima-NHANES}.
 
 %======================================================================
 \section{Results}
@@ -650,7 +650,7 @@ The study uses one cohort from one population, without external validation. The 
 A leakage audit of a Pima diabetes pipeline that reported 87.8\% accuracy found two copies of the same patients, a label-derived insulin fill and test-set model selection; under a leakage-free protocol the same pipeline scores 75.9\%. On that protocol, nonlinear dimensionality reduction did not improve prediction for any of seven classifiers, filter, wrapper and embedded selection tied with all eight features, and binary PSO found the exact best subset in every seed at a quarter of the exhaustive cost while the GA did so in half. Logistic regression on four routine measurements gives a cross-validated AUC of 0.846 and accuracy of 79.2\%, a locked-test AUC of 0.811, and 89\% sensitivity at a screening threshold chosen without the test set. The main lesson for small clinical benchmarks is to verify the data and lock the evaluation before comparing methods: here that step changed every conclusion.
 
 \section*{Data and Code Availability}
-The verified data, the executed notebook, the figure script and all result tables are available at \url{https://github.com/ziadmohamdd/PimaLens}.
+The verified data, the executed notebook, the figure script and all result tables are available at \url{https://github.com/ziadmohamdd/Diabetes-Screening-Pima-NHANES}.
 
 \section*{Acknowledgment}
 This work was carried out for the course AID427 New Trends in Data Science at the Egypt-Japan University of Science and Technology.

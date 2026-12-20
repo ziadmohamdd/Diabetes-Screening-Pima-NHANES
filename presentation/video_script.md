@@ -1,4 +1,4 @@
-# PimaLens Phase II: video script (about 8 minutes)
+# Diabetes Screening on Pima and NHANES, Phase II: video script (about 8 minutes)
 
 Use `PimaLens_Phase2_Slides.pdf`. Each block gives the slide, who speaks, a rough time and what to say. Speak in your own words; the numbers are the part to keep exact. After slide 13, switch to the notebook for about one minute (block 9).
 
@@ -17,7 +17,7 @@ Use `PimaLens_Phase2_Slides.pdf`. Each block gives the slide, who speaks, a roug
 ---
 
 **1. Title and motivation (slides 1–2, Ziad)**
-"We are Ziad, Mohamed Adham and Mohamed Hussien, and this is Phase Two of PimaLens. In Phase One we audited a Pima diabetes pipeline that claimed 87.8 percent accuracy. That number came from duplicated patients and from filling insulin with the median of each patient's own class, which leaks the answer. After we rebuilt the protocol, the honest test AUC was 0.811. We also learned that eight features leave little room for methods to differ. Many published papers tune RBF networks or LVQ with PSO or a genetic algorithm and report big gains. They compare against other papers' numbers, with no untuned model and no random search on the same folds, and they test on Pima only. So our question is: how much of that gain is real?"
+"We are Ziad, Mohamed Adham and Mohamed Hussien, and this is Phase Two of our diabetes screening project. In Phase One, called PimaLens, we audited a Pima diabetes pipeline that claimed 87.8 percent accuracy. That number came from duplicated patients and from filling insulin with the median of each patient's own class, which leaks the answer. After we rebuilt the protocol, the honest test AUC was 0.811. We also learned that eight features leave little room for methods to differ. Many published papers tune RBF networks or LVQ with PSO or a genetic algorithm and report big gains. They compare against other papers' numbers, with no untuned model and no random search on the same folds, and they test on Pima only. So our question is: how much of that gain is real?"
 
 **2. Data (slides 3–4, Ziad)**
 "To get a harder dataset we merged Pima with two cycles of the U.S. NHANES survey, 2005 to 2008. We kept women aged 21 or older who took the same 2-hour glucose test. That gives 2,372 patients and 15 measurements plus a source flag. The NHANES label follows the American Diabetes Association: fasting glucose at least 126, HbA1c at least 6.5 percent, or a doctor's diagnosis. Those three variables are never inputs, because they define the label. Insulin stays as two columns, because Pima measured it two hours after the glucose drink and NHANES measured it fasting. The data is difficult: prevalence is 35 percent in Pima and 5 percent in NHANES, seven columns are missing for every Pima patient, and the source flag alone already gives an AUC of 0.758."
