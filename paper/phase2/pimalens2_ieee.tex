@@ -124,6 +124,37 @@ This section describes how the merged cohort was built and audited, the evaluati
 \label{fig:design}
 \end{figure*}
 
+\subsection{Summary of Phase 1}
+\label{sec:phase1}
+Phase 1 \cite{phase1} studied the Pima data alone and set the protocol that Phase 2 reuses. It began with an audit of an earlier version of our pipeline, which had reported 87.8\% accuracy and an ROC-AUC of 0.942 with gradient boosting on five GA-selected features. Two faults explained those numbers. The pipeline stacked a raw and a ``cleaned'' copy of the same 768 patients into 1,144 rows, so most test rows had a copy of their own patient in training. The cleaned copy also filled each missing insulin value with the median of the patient's own diagnosis class (102.5 for negatives, 169.5 for positives), which predicts the label with an AUC of 1.000 on the 374 affected patients. Re-estimated under nested cross-validation on the verified data, the same pipeline scores 75.9\% accuracy and 0.829 AUC.
+
+The corrected study used the checksum-verified OpenML file, a locked 20\% test set (154 patients), five shared stratified outer folds on the 614 development patients and nested inner cross-validation for every tuning and selection decision, the design that Section~\ref{sec:protocol} extends to two cohorts. On that protocol, three linear and eight nonlinear dimensionality reductions were compared with all eight raw features; none of the nonlinear methods improved prediction for any of seven classifiers (best change $-0.026$ to $+0.001$ AUC), and the best one, Isomap with four components, lost 0.014 AUC. Filter, wrapper and embedded selectors were compared with a GA, binary PSO and random search under an equal budget of 80 objective calls, scored against the exact optimum of an exhaustive search over all 255 subsets. With the logistic-regression objective, binary PSO reached the optimum in 10 of 10 seeds using about a quarter of the exhaustive cost, the GA in 5 of 10 and random search in 4 of 10. The selected model, logistic regression on pregnancies, glucose, BMI and the pedigree function, is summarised in Table~\ref{tab:phase1}.
+
+Phase 1 also showed the limit that motivated Phase 2: with eight weakly correlated features and 768 patients, every reasonable method landed within a few thousandths of AUC of the others, so the data could not separate them. Phase 2 therefore adds a second cohort, more measurements and a family of models whose hyperparameters matter.
+
+\begin{table}[!t]
+\centering
+\caption{Phase 1 results on the Pima data alone \cite{phase1}}
+\label{tab:phase1}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & CV (614 patients) & Locked test (154) \\
+\midrule
+Original pipeline (leaking) & \multicolumn{2}{c}{acc.\ 0.878, AUC 0.942 (as reported)} \\
+Original pipeline, nested & acc.\ 0.759, AUC 0.829 & n/a \\
+\midrule
+LR, 4 features: ROC-AUC & $0.846\pm0.015$ & 0.811 (0.736--0.871) \\
+LR, 4 features: accuracy & $0.792\pm0.019$ & 0.695 (threshold 0.5) \\
+Recall at screening threshold & 0.850 & 0.889 (48/54) \\
+\midrule
+BPSO hits of exact optimum & \multicolumn{2}{c}{10/10 seeds (GA 5/10, random 4/10)} \\
+Best nonlinear reduction & \multicolumn{2}{c}{Isomap (4-D), $-0.014$ AUC vs all 8 features} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Sources}
 The Pima file is the checksum-verified OpenML copy used in Phase 1 (768 women of Pima heritage aged 21 or older, 268 positive) \cite{uci_pima,phase1}. From NHANES we downloaded 12 public files per cycle for 2005 to 2006 and 2007 to 2008 \cite{nhanes0506,nhanes0708}: demographics, body measures, blood pressure, the oral glucose tolerance test (OGTT), fasting plasma glucose and insulin, glycohemoglobin, the diabetes and medical-conditions questionnaires, reproductive health, total and HDL cholesterol, and triglycerides. Files were joined on the participant number SEQN. We kept women aged 21 or older who were not pregnant and had a 2-hour OGTT value, which mirrors the Pima inclusion rule and its main measurement. This left 688 women from 2005 to 2006 and 916 from 2007 to 2008.
 
@@ -200,6 +231,7 @@ Missing: diastolic BP & 4.6\% & 2.2\% \\
 The merged data has every property the course brief asks for in a difficult, noisy dataset. Two cohorts were measured 20 to 30 years apart. Seven measurements are missing for every Pima patient and two for every NHANES patient. The overall prevalence is 14.8\%, but it is 34.9\% in Pima and 5.2\% in NHANES, so the source alone separates the classes with an AUC of 0.758. A model can therefore score well by recognising the cohort. We report the NHANES-only AUC next to every pooled AUC, and Section~\ref{sec:transfer} tests the source effect directly.
 
 \subsection{Evaluation protocol}
+\label{sec:protocol}
 All rules below were fixed before any model was scored.
 \begin{enumerate}
 \item \textbf{Locked test set.} 20\% of patients (475) are split off, stratified jointly by source and outcome with seed 42, and held in a vault object that refuses to open twice.
