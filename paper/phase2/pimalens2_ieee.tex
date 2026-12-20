@@ -51,9 +51,9 @@ ANFIS, diabetes screening, Elman network, external validation, genetic algorithm
 \section{Introduction}
 %======================================================================
 
-Screening for type 2 diabetes from routine measurements is a classic test bed for machine learning, and the Pima Indians Diabetes Database is its most reused dataset \cite{smith1988,uci_pima}. Its 768 women and eight measurements have been fed to almost every classifier family. A large part of that literature pairs a neural or neuro-fuzzy model with a metaheuristic: PSO places the centres of an RBF network \cite{cheruku2018,leema2018}, a GA refines LVQ prototypes \cite{permana2018}, or a PSO and GA pipeline balances classes and tunes the classifier \cite{abid2026}. These papers usually conclude that the optimized model beats earlier work.
+Diabetes affected an estimated 536.6 million adults aged 20 to 79 in 2021 \cite{sun2022}, and the latest IDF Diabetes Atlas projects further growth to 2050 \cite{genitsaridi2026}. In the United States a share of adults with diabetes remains undiagnosed \cite{fang2022,gwira2024}, so cheap screening models built from routine measurements are still useful. Screening for type 2 diabetes is also a classic test bed for machine learning, and the Pima Indians Diabetes Database is its most reused dataset \cite{smith1988,uci_pima}. Its 768 women and eight measurements have been fed to almost every classifier family, from explainable boosting and stacking \cite{tasin2023,awan2026,khan2026} to GAN-based augmentation \cite{feng2023}, active learning for imbalance \cite{zhangw2025} and remote-monitoring pipelines \cite{ramesh2021}; a recent systematic review covers 53 such studies \cite{khokhar2025}. A large part of that literature pairs a neural or neuro-fuzzy model with a metaheuristic: PSO places the centres of an RBF network \cite{cheruku2018,leema2018}, a GA refines LVQ prototypes \cite{permana2018}, or a PSO and GA pipeline balances classes and tunes the classifier \cite{abid2026}. Newer hybrid optimizers tune kernel extreme learning machines \cite{kanimozhi2021,zhuy2025}, multilayer perceptrons \cite{tunay2022} or XGBoost \cite{liw2024}. These papers usually conclude that the optimized model beats earlier work, and some report Pima accuracies near 98\% \cite{naz2020,zhouh2023}.
 
-Three things make those conclusions difficult to use. First, the comparison is often against numbers reported elsewhere, under different splits, imputation and patient sets, so the gain cannot be separated from the change of protocol. Second, few studies run the same network untuned, or tuned by random search with the same budget, on the same folds. Without that control a reader cannot tell whether the metaheuristic, the extra model capacity or just more trials produced the gain. Bergstra and Bengio showed that random search is a strong baseline for hyperparameter search \cite{bergstra2012}. Third, almost all of this work trains and tests on Pima alone, a single cohort of one heritage measured in the 1980s, so nothing is known about how the models behave on another population.
+Three things make those conclusions difficult to use. First, the comparison is often against numbers reported elsewhere, under different splits, imputation and patient sets, so the gain cannot be separated from the change of protocol. Second, few studies run the same network untuned, or tuned by random search with the same budget, on the same folds. Without that control a reader cannot tell whether the metaheuristic, the extra model capacity or just more trials produced the gain. Bergstra and Bengio showed that random search is a strong baseline for hyperparameter search \cite{bergstra2012}. Third, almost all of this work trains and tests on Pima alone, a single cohort of one heritage measured in the 1980s, so nothing is known about how the models behave on another population. External validation is rare in diabetes prediction more broadly: in a recent meta-analysis of machine learning models for diabetic kidney disease only 8 of 26 studies validated externally \cite{liy2025}.
 
 Our first project phase on the Pima data audited a leaking pipeline and built a protocol with a locked test set and nested cross-validation \cite{phase1}. It also showed that eight features leave little room for any method to differ. In this second phase we keep the protocol and change the data and the models. We merge Pima with two NHANES cycles \cite{nhanes0506,nhanes0708} restricted to the same population definition and the same 2-hour glucose test, which gives 2,372 patients, nine additional measurements and a second cohort that can serve as an external test. On this cohort we ask:
 \begin{enumerate}
@@ -93,29 +93,29 @@ Compared with these studies, our contributions are:
 \item Five clustering methods, eleven dimensionality reductions with trustworthiness scores, and filter, wrapper, embedded and metaheuristic feature selection checked against an exhaustive search over all $2^{15}-1$ subsets.
 \end{itemize}
 
-The rest of the paper reviews related work (Section~\ref{sec:related}), describes the data and the merge (Section~\ref{sec:data}), the methods (Section~\ref{sec:methods}) and the results (Section~\ref{sec:results}), and discusses what they mean for screening and for future tuning studies (Section~\ref{sec:discussion}).
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:methodology} describes the methodology: the merged cohort, the evaluation protocol and the unsupervised and feature-selection analyses. Section~\ref{sec:model} presents the proposed model, a nested metaheuristic tuning framework for five neural and neuro-fuzzy classifiers. Section~\ref{sec:results} reports the experimental results, Section~\ref{sec:discussion} discusses them with their limitations, and Section~\ref{sec:conclusion} concludes with future work.
 
-%======================================================================
-\section{Related Work}
+\subsection{Related work}
 \label{sec:related}
+
+\subsubsection{Neural and neuro-fuzzy models for diabetes}
+The Pima data was introduced with the ADAP adaptive network, which reached a sensitivity and specificity of 0.76 on 192 held-out patients \cite{smith1988}. RBF networks \cite{broomhead1988} are a frequent choice for this task because their hidden layer is easy to interpret as a set of prototype patients. Cheruku and Edla combined an optimized probabilistic network and an optimized RBF network in the first stage of a two-stage model and used PSO-based clustering to find centres \cite{cheruku2018}. Leema \textit{et al.} trained an RBF network with K-means for the hidden layer size and quantum-behaved PSO for the output weights \cite{leema2018}. LVQ \cite{kohonen1990} classifies by the nearest labelled prototype; Permana \textit{et al.} refined LVQ prototypes with a GA and found that sensitivity improved at the cost of specificity \cite{permana2018}. ANFIS \cite{jang1993} encodes a Takagi-Sugeno fuzzy rule base as a network trained by a hybrid of least squares and gradient descent, and appears in many medical classification papers; fuzzy logic in general has a long record in chronic disease diagnosis \cite{thukral2019}, and a PSO-tuned ANFIS has been used to predict cardiovascular events after coronary intervention \cite{dehdar2022}. Generalized LVQ variants remain in recent medical use because their prototypes and relevance weights are interpretable \cite{vanveen2022,brandhof2025}. Deep networks combined with oversampling or feature augmentation report high Pima accuracies \cite{garciaordas2021,naz2020}. Recurrent networks such as the Elman network \cite{elman1990} are designed for sequences; on static inputs they act as a feedforward network whose hidden layer is refined over several internal steps.
+
+\subsubsection{Metaheuristic hyperparameter optimization}
+PSO \cite{kennedy1995,clerc2002} and GAs \cite{holland1975,eshelman1993} are the two metaheuristics used most often to tune neural classifiers. Abid \textit{et al.} recently combined PSO-based class balancing with GA-based tuning of an MLP, XGBoost and a random forest on 253,680 survey records and reported an AUC of about 0.95, while noting that independent populations are needed before clinical use \cite{abid2026}. Bergstra and Bengio showed that random search often matches grid search and more complex methods at equal budget \cite{bergstra2012}, which makes it the natural control for any claim that a metaheuristic helps. Recent diabetes work keeps adding hybrid optimizers: an artificial-fish-swarm and PSO hybrid for a kernel extreme learning machine \cite{kanimozhi2021}, a quantum secretary bird optimizer for the same model \cite{zhuy2025}, hypercube search for MLP weights \cite{tunay2022}, a GA-tuned XGBoost inside a stacking ensemble on BRFSS survey data \cite{liw2024}, and GA or hybrid wrappers for feature selection \cite{lix2023,saxena2022,rahman2025}. A GA wrapper around a random forest has also selected a three-miRNA panel for detecting type 2 diabetes \cite{park2023}, and Boruta and LASSO screening are common front ends for clinical risk models in diabetes \cite{kwiendacz2025}. Grey wolf and PSO optimizers have even been used to impute missing fasting glucose \cite{gao2023}. When tuning is done on the same data used to report performance, the estimate is optimistically biased \cite{cawley2010,varma2006}; nested cross-validation removes this bias.
+
+\subsubsection{Diabetes prediction on NHANES}
+NHANES is a nationally representative U.S. survey with physical examinations and laboratory tests. Yu \textit{et al.} trained support vector machines on NHANES 1999 to 2004 and reported an AUC of 0.835 for separating diagnosed or undiagnosed diabetes from pre-diabetes or no diabetes \cite{yu2010}. Dinh \textit{et al.} searched all NHANES variables and reported an AUC of 0.862 for XGBoost without laboratory data and 0.957 with laboratory data \cite{dinh2019}. Laboratory variables such as HbA1c and fasting glucose are part of the clinical definition of diabetes \cite{ada2021}, so models that use them partly reproduce the label. We exclude them for that reason. Recent NHANES studies apply machine learning to diabetes-related outcomes such as atherosclerotic cardiovascular risk in adults with diabetes or prediabetes \cite{liwang2025}, heart failure in elderly diabetic and hypertensive patients \cite{bai2026} and diabetic foot ulcer with external hospital validation \cite{zhangy2025}, and Zhu \textit{et al.} validated a steatotic liver disease model on NHANES \cite{zhug2025}. Lee \textit{et al.} validated a type 2 diabetes model across three cohorts from South Korea, Japan and the United Kingdom \cite{leeh2025}, one of the few multi-cohort designs in this area.
+
+\subsubsection{Leakage, clustering and dimensionality reduction}
+Kapoor and Narayanan documented how leakage inflates results across applied machine learning \cite{kapoor2023}; our first phase found two forms of it in a Pima pipeline \cite{phase1}. Bernett \textit{et al.} list guiding questions for avoiding leakage in biological machine learning \cite{bernett2024}, and the TRIPOD+AI statement sets reporting standards for prediction models built with regression or machine learning \cite{collins2024}. Clustering has been used to propose diabetes subgroups \cite{balasubramanyam2021,ordonez2023}. For the unsupervised part of the study we use K-means \cite{lloyd1982}, Ward and average-linkage agglomerative clustering \cite{ward1963}, fuzzy c-means \cite{bezdek1984}, the self-organizing map \cite{kohonen1990} and DBSCAN \cite{ester1996}, scored with the silhouette \cite{rousseeuw1987} and the adjusted Rand index \cite{hubert1985}. The reductions are PCA, truncated SVD and LDA, Kernel PCA \cite{scholkopf1998}, SNE \cite{hinton2002}, t-SNE \cite{vandermaaten2008}, UMAP \cite{mcinnes2018}, metric and non-metric MDS \cite{kruskal1964}, Isomap \cite{tenenbaum2000} and LLE \cite{roweis2000}, compared by trustworthiness \cite{venna2001}.
+
+%======================================================================
+\section{Methodology}
+\label{sec:methodology}
 %======================================================================
 
-\subsection{Neural and neuro-fuzzy models for diabetes}
-The Pima data was introduced with the ADAP adaptive network, which reached a sensitivity and specificity of 0.76 on 192 held-out patients \cite{smith1988}. RBF networks \cite{broomhead1988} are a frequent choice for this task because their hidden layer is easy to interpret as a set of prototype patients. Cheruku and Edla combined an optimized probabilistic network and an optimized RBF network in the first stage of a two-stage model and used PSO-based clustering to find centres \cite{cheruku2018}. Leema \textit{et al.} trained an RBF network with K-means for the hidden layer size and quantum-behaved PSO for the output weights \cite{leema2018}. LVQ \cite{kohonen1990} classifies by the nearest labelled prototype; Permana \textit{et al.} refined LVQ prototypes with a GA and found that sensitivity improved at the cost of specificity \cite{permana2018}. ANFIS \cite{jang1993} encodes a Takagi-Sugeno fuzzy rule base as a network trained by a hybrid of least squares and gradient descent, and appears in many medical classification papers. Recurrent networks such as the Elman network \cite{elman1990} are designed for sequences; on static inputs they act as a feedforward network whose hidden layer is refined over several internal steps.
-
-\subsection{Metaheuristic hyperparameter optimization}
-PSO \cite{kennedy1995,clerc2002} and GAs \cite{holland1975,eshelman1993} are the two metaheuristics used most often to tune neural classifiers. Abid \textit{et al.} recently combined PSO-based class balancing with GA-based tuning of an MLP, XGBoost and a random forest on 253,680 survey records and reported an AUC of about 0.95, while noting that independent populations are needed before clinical use \cite{abid2026}. Bergstra and Bengio showed that random search often matches grid search and more complex methods at equal budget \cite{bergstra2012}, which makes it the natural control for any claim that a metaheuristic helps. When tuning is done on the same data used to report performance, the estimate is optimistically biased \cite{cawley2010,varma2006}; nested cross-validation removes this bias.
-
-\subsection{Diabetes prediction on NHANES}
-NHANES is a nationally representative U.S. survey with physical examinations and laboratory tests. Yu \textit{et al.} trained support vector machines on NHANES 1999 to 2004 and reported an AUC of 0.835 for separating diagnosed or undiagnosed diabetes from pre-diabetes or no diabetes \cite{yu2010}. Dinh \textit{et al.} searched all NHANES variables and reported an AUC of 0.862 for XGBoost without laboratory data and 0.957 with laboratory data \cite{dinh2019}. Laboratory variables such as HbA1c and fasting glucose are part of the clinical definition of diabetes \cite{ada2021}, so models that use them partly reproduce the label. We exclude them for that reason.
-
-\subsection{Leakage, clustering and dimensionality reduction}
-Kapoor and Narayanan documented how leakage inflates results across applied machine learning \cite{kapoor2023}; our first phase found two forms of it in a Pima pipeline \cite{phase1}. For the unsupervised part of the study we use K-means \cite{lloyd1982}, Ward and average-linkage agglomerative clustering \cite{ward1963}, fuzzy c-means \cite{bezdek1984}, the self-organizing map \cite{kohonen1990} and DBSCAN \cite{ester1996}, scored with the silhouette \cite{rousseeuw1987} and the adjusted Rand index \cite{hubert1985}. The reductions are PCA, truncated SVD and LDA, Kernel PCA \cite{scholkopf1998}, SNE \cite{hinton2002}, t-SNE \cite{vandermaaten2008}, UMAP \cite{mcinnes2018}, metric and non-metric MDS \cite{kruskal1964}, Isomap \cite{tenenbaum2000} and LLE \cite{roweis2000}, compared by trustworthiness \cite{venna2001}.
-
-%======================================================================
-\section{Data: Building the Merged Cohort}
-\label{sec:data}
-%======================================================================
+This section describes how the merged cohort was built and audited, the evaluation protocol shared by every experiment, and the unsupervised, feature-selection and transfer analyses. The classifiers and the tuning framework form the proposed model and are described in Section~\ref{sec:model}. Reporting follows the TRIPOD+AI items that apply to a development and validation study \cite{collins2024}.
 
 \begin{figure*}[!t]
 \centering
@@ -128,7 +128,7 @@ Kapoor and Narayanan documented how leakage inflates results across applied mach
 The Pima file is the checksum-verified OpenML copy used in Phase 1 (768 women of Pima heritage aged 21 or older, 268 positive) \cite{uci_pima,phase1}. From NHANES we downloaded 12 public files per cycle for 2005 to 2006 and 2007 to 2008 \cite{nhanes0506,nhanes0708}: demographics, body measures, blood pressure, the oral glucose tolerance test (OGTT), fasting plasma glucose and insulin, glycohemoglobin, the diabetes and medical-conditions questionnaires, reproductive health, total and HDL cholesterol, and triglycerides. Files were joined on the participant number SEQN. We kept women aged 21 or older who were not pregnant and had a 2-hour OGTT value, which mirrors the Pima inclusion rule and its main measurement. This left 688 women from 2005 to 2006 and 916 from 2007 to 2008.
 
 \subsection{Outcome}
-Pima labels are the published positive or negative test results. For NHANES we used the American Diabetes Association criteria available in the survey: fasting plasma glucose of at least 126 mg/dL, HbA1c of at least 6.5\%, or a doctor's diagnosis \cite{ada2021}. These three variables define the label and are never used as inputs. The 2-hour OGTT value is kept as an input because it is the Pima glucose measurement; it is not part of our NHANES label rule. Under this rule 34 of 688 and 49 of 916 NHANES women are positive, 83 in total (5.2\%).
+Pima labels are the published positive or negative test results. For NHANES we used the American Diabetes Association criteria available in the survey: fasting plasma glucose of at least 126 mg/dL, HbA1c of at least 6.5\%, or a doctor's diagnosis \cite{ada2021}. These three variables define the label and are never used as inputs. The 2-hour OGTT value is kept as an input because it is the Pima glucose measurement; it is not part of our NHANES label rule. Under this rule 34 of 688 and 49 of 916 NHANES women are positive, 83 in total (5.2\%), close to the 5.3\% diabetes prevalence reported for U.S. women of reproductive age in NHANES 2011 to 2020 \cite{crider2026}.
 
 \subsection{Harmonisation}
 Table~\ref{tab:features} lists the 15 measurements. Six are shared. NHANES diastolic pressure is the mean of up to four readings, with 0 treated as not obtainable. Insulin is not shared: Pima measured it 2 hours after the glucose load and NHANES after fasting, and the medians differ by a factor of 14 (125 versus 8.8~$\mu$U/mL), so the two are separate columns. The pedigree function exists only in Pima. Seven measurements exist only in NHANES, including waist circumference and a family-history question. A binary indicator \texttt{IsNHANES} is added as the 16th input. The five Pima variables that use 0 for a missing value were recoded to missing when the file was built.
@@ -199,11 +199,6 @@ Missing: diastolic BP & 4.6\% & 2.2\% \\
 \subsection{Why the merged data is difficult}
 The merged data has every property the course brief asks for in a difficult, noisy dataset. Two cohorts were measured 20 to 30 years apart. Seven measurements are missing for every Pima patient and two for every NHANES patient. The overall prevalence is 14.8\%, but it is 34.9\% in Pima and 5.2\% in NHANES, so the source alone separates the classes with an AUC of 0.758. A model can therefore score well by recognising the cohort. We report the NHANES-only AUC next to every pooled AUC, and Section~\ref{sec:transfer} tests the source effect directly.
 
-%======================================================================
-\section{Methods}
-\label{sec:methods}
-%======================================================================
-
 \subsection{Evaluation protocol}
 All rules below were fixed before any model was scored.
 \begin{enumerate}
@@ -218,6 +213,24 @@ All rules below were fixed before any model was scored.
 
 \subsection{Imputing structurally missing columns}
 KNN imputation fills a Pima patient's NHANES-only columns from the most similar patients on the shared measurements, who are NHANES patients, and the reverse for Pima-only columns. These are estimates, and the \texttt{IsNHANES} input lets each model learn how much to trust them. Section~\ref{sec:transfer} checks results on each cohort separately and on the six shared measurements alone, where no column is structurally missing.
+
+\subsection{Unsupervised analyses and feature selection}
+Clustering and reduction run on the standardised, imputed development features without the outcome. K-means chooses $k$ by silhouette over 2 to 6. Fuzzy c-means uses $m=1.5$. The SOM is a $10\times10$ grid trained for 15 epochs with a shrinking Gaussian neighbourhood; its units are grouped by K-means. DBSCAN settings are chosen without labels: $\varepsilon$ at the 30th to 90th percentile of the $k$-NN distance curve for $\text{min\_samples}\in\{5,10,20\}$, keeping the best silhouette among settings with at least two clusters and at most 25\% noise. The eleven reductions embed the same stratified subsample of 1,000 patients so that the $O(n^2)$ methods remain affordable; SNE is our own implementation, checked against finite differences (relative error $1.9\times10^{-10}$).
+
+Feature selection uses logistic regression on the 15 measured features, with \texttt{IsNHANES} always kept. Filter (mutual information \cite{kraskov2004}), wrapper (forward and backward sequential selection) and embedded (L1 \cite{tibshirani1996}, L2 and elastic net \cite{zou2005}) selectors are refitted inside each outer fold. A GA, binary PSO \cite{kennedy1997} and random search maximize $F(S)=\text{AUC}(S)-0.002|S|$ with budgets of 100 and 400 evaluations and ten seeds each. Because $2^{15}-1=32{,}767$ subsets are few enough to evaluate in 75~s on 18 workers, an exhaustive search gives the exact optimum against which the searchers are graded.
+
+\subsection{Transfer analyses}
+Three analyses separate disease signal from cohort recognition: the per-source AUC of every model; an ablation that removes \texttt{IsNHANES}; and cross-cohort external validation on the six shared measurements, training on all of one cohort and testing on all of the other (results in Section~\ref{sec:transfer}).
+
+\subsection{Implementation}
+Python 3.13 with NumPy 2.3, pandas 3.1, scikit-learn 1.9.1, SciPy 1.18 and umap-learn 0.6. All runs use fixed seeds; the executed notebook runs end to end in 9.2 minutes on 18 workers. The code, notebook, build script and result tables are public \cite{repo}.
+
+%======================================================================
+\section{Proposed Model}
+\label{sec:model}
+%======================================================================
+
+The proposed model is a nested metaheuristic tuning framework (Fig.~\ref{fig:design}, right). Each of five neural and neuro-fuzzy classifiers is wrapped in a tuner object that, given an outer training fold, decodes candidate hyperparameter vectors from the unit cube, scores each by inner 3-fold cross-validated AUC, and refits the best setting on the whole outer training fold. The tuner is a parameter of the wrapper, so PSO, the GA, random search and the untuned default run with the same classifier code, objective, folds and budget, and any difference between them is caused by the search itself. The classifiers are described first, then the search space and the three searchers, then the study that compares the searchers over seeds.
 
 \subsection{Classifiers}
 \textbf{RBF network.} K-means places $K$ centres $\mathbf{c}_k$; the hidden layer computes
@@ -310,19 +323,8 @@ ANFIS & rules 2--12; rate $10^{-3}$--0.1 (log); ridge $10^{-4}$--1 (log) \\
 \subsection{Search-quality study}
 The nested runs use one seed per fold, so differences mix searcher quality with fold noise. To compare the searchers themselves we fixed one objective (the inner 3-fold AUC on the training part of outer fold 1) and ran PSO, GA and random search with seeds 0 to 9 at the same budget, for the RBF network and LVQ, the two models the course brief names for metaheuristic tuning. Paired seeds were compared with Wilcoxon signed-rank tests \cite{wilcoxon1945}.
 
-\subsection{Unsupervised analyses and feature selection}
-Clustering and reduction run on the standardised, imputed development features without the outcome. K-means chooses $k$ by silhouette over 2 to 6. Fuzzy c-means uses $m=1.5$. The SOM is a $10\times10$ grid trained for 15 epochs with a shrinking Gaussian neighbourhood; its units are grouped by K-means. DBSCAN settings are chosen without labels: $\varepsilon$ at the 30th to 90th percentile of the $k$-NN distance curve for $\text{min\_samples}\in\{5,10,20\}$, keeping the best silhouette among settings with at least two clusters and at most 25\% noise. The eleven reductions embed the same stratified subsample of 1,000 patients so that the $O(n^2)$ methods remain affordable; SNE is our own implementation, checked against finite differences (relative error $1.9\times10^{-10}$).
-
-Feature selection uses logistic regression on the 15 measured features, with \texttt{IsNHANES} always kept. Filter (mutual information \cite{kraskov2004}), wrapper (forward and backward sequential selection) and embedded (L1 \cite{tibshirani1996}, L2 and elastic net \cite{zou2005}) selectors are refitted inside each outer fold. A GA, binary PSO \cite{kennedy1997} and random search maximize $F(S)=\text{AUC}(S)-0.002|S|$ with budgets of 100 and 400 evaluations and ten seeds each. Because $2^{15}-1=32{,}767$ subsets are few enough to evaluate in 75~s on 18 workers, an exhaustive search gives the exact optimum against which the searchers are graded.
-
-\subsection{Transfer analyses}
-Three analyses separate disease signal from cohort recognition: the per-source AUC of every model; an ablation that removes \texttt{IsNHANES}; and cross-cohort external validation on the six shared measurements, training on all of one cohort and testing on all of the other (results in Section~\ref{sec:transfer}).
-
-\subsection{Implementation}
-Python 3.13 with NumPy 2.3, pandas 3.1, scikit-learn 1.9.1, SciPy 1.18 and umap-learn 0.6. All runs use fixed seeds; the executed notebook runs end to end in 9.2 minutes on 18 workers. The code, notebook, build script and result tables are public \cite{repo}.
-
 %======================================================================
-\section{Results}
+\section{Experimental Results}
 \label{sec:results}
 %======================================================================
 
@@ -727,7 +729,7 @@ Phase 1 \cite{phase1} & Pima, locked test & LR test AUC 0.811 \\
 \end{table}
 
 %======================================================================
-\section{Discussion}
+\section{Discussion and Limitations}
 \label{sec:discussion}
 %======================================================================
 
@@ -735,7 +737,7 @@ Phase 1 \cite{phase1} & Pima, locked test & LR test AUC 0.811 \\
 On this data tuning is worth doing, for a specific reason. PSO, GA and random search all repaired defaults that were badly matched to 1,500 training patients with 16 inputs: an Elman network and an ANFIS that memorized the training folds, and an MLP that stopped training too early. Those repairs were worth 0.044 to 0.065 AUC. Fig.~\ref{fig:cost} shows that the largest gains came from these repairs and did not grow with search time. Once a model was reasonably specified, the choice of searcher mattered little. PSO was better than the GA and random search for the RBF network by 0.001 to 0.002 inner AUC, a statistically clear but practically small difference, and no searcher helped LVQ. A study that reports a large gain from a metaheuristic without an untuned control and a random-search control cannot tell these two effects apart, and our design was built to separate them.
 
 \subsection{Why a linear model ties the networks}
-Logistic regression matched the best tuned networks on CV, on the test set and within NHANES, and transferred between cohorts far better. The univariate analysis explains part of this: 2-hour glucose alone has an AUC of 0.86, and the remaining signal is spread over a few roughly monotone risk factors (age, waist, BMI). The exhaustive search confirms it: three measurements and the source flag reach 0.920. A network has little nonlinear structure to exploit, and its extra capacity mostly fits cohort-specific detail that does not transfer, as the external validation shows.
+Logistic regression matched the best tuned networks on CV, on the test set and within NHANES, and transferred between cohorts far better. The univariate analysis explains part of this: 2-hour glucose alone has an AUC of 0.86, and the remaining signal is spread over a few roughly monotone risk factors (age, waist, BMI). The exhaustive search confirms it: three measurements and the source flag reach 0.920. A network has little nonlinear structure to exploit, and its extra capacity mostly fits cohort-specific detail that does not transfer, as the external validation shows. The result agrees with a systematic review of 71 clinical prediction studies that found no performance benefit of machine learning over logistic regression \cite{christodoulou2019}, and with the wide use of logistic regression in recent clinical risk models \cite{camaolivares2025}.
 
 \subsection{Why GA beat binary PSO for subsets but PSO beat GA for RBF}
 The two results are consistent. In the continuous RBF space the objective is smooth and flat near the optimum (Fig.~\ref{fig:params}), which suits PSO's velocity updates and their convergence to the swarm's best region. In the 15-bit subset space, binary PSO's sigmoid transfer resamples every bit each step, so it keeps exploring; it evaluated more distinct subsets but stayed farther from the optimum. The GA's elitism and crossover kept the glucose-containing building blocks, which is what the two-band structure in Fig.~\ref{fig:selection}(a) rewards.
@@ -746,13 +748,13 @@ At the screening threshold the finalist finds 77.5\% of diabetic patients while 
 \subsection{Limitations}
 The two cohorts use different outcome definitions (a published test result for Pima, ADA laboratory criteria for NHANES), so part of the source effect may be a labelling difference. The NHANES sample is unweighted and restricted to women with an OGTT, so it is not nationally representative. KNN imputation fills structurally missing columns with estimates from the other cohort; the shared-feature external validation avoids this but uses only six inputs. The search budget of 64 evaluations is modest, and larger budgets might widen the gap between searchers. Finally, the test set is small in positives (71), which the bootstrap interval reflects.
 
-\subsection{Future work}
-Natural extensions are an external NHANES cycle (2009 onward) as a time-separated test, survey weights, outcome definitions harmonised across cohorts, Bayesian optimization as a further search baseline, and GLVQ-type relevance learning for LVQ so that prototype tuning and feature weighting happen together.
-
 %======================================================================
-\section{Conclusion}
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
 %======================================================================
 We merged the Pima data with 1,604 NHANES women who took the same glucose test and compared five neural and neuro-fuzzy models, each untuned and tuned by PSO, a GA and random search, under one nested protocol with a locked test set. Tuning raised the AUC of the MLP, Elman network and ANFIS by 0.044 to 0.065, mainly by repairing poor defaults; it added 0.017 for the RBF network and nothing for LVQ. PSO was the most consistent tuner for the RBF network, but its advantage over the GA and random search was 0.001 to 0.002 AUC. No tuned network beat logistic regression, which reached a test AUC of 0.910 and transferred best between the two cohorts, while flexible models lost up to 0.20 AUC on the other population. For metaheuristic tuning studies on clinical tabular data we recommend three controls: the untuned model, random search at equal budget, and a second cohort.
+
+Several extensions follow from the limitations. A later NHANES cycle (2009 onward) would give a time-separated external test, and survey weights would make the NHANES estimates nationally representative. Harmonising the outcome definition across cohorts, for example by applying the ADA rule to any cohort with laboratory data, would remove the labelling difference. Bayesian optimization is a natural further search baseline, and generalized LVQ with relevance learning \cite{vanveen2022} would let prototype tuning and feature weighting happen together. Finally, multi-cohort designs such as that of Lee \textit{et al.} \cite{leeh2025} show how the transfer analysis could be extended to more populations.
 
 \section*{Data and Code Availability}
 The build script, the 24 NHANES file checksums, the executed notebook, the model implementations, the figure script and all result tables are available at \url{https://github.com/ziadmohamdd/PimaLens} \cite{repo}.
@@ -859,6 +861,88 @@ This work was carried out for the course AID427 New Trends in Data Science at th
 \bibitem{chang2022} V.~Chang, J.~Bailey, Q.~A. Xu, and Z.~Sun, ``Pima Indians diabetes mellitus classification based on machine learning (ML) algorithms,'' \textit{Neural Comput. Appl.}, 2022, doi: 10.1007/s00521-022-07049-z.
 
 \bibitem{repo} Z.~E. Fouad, M.~A. Elhadidi, and M.~H. Kamal, ``PimaLens code and data,'' GitHub repository, \url{https://github.com/ziadmohamdd/PimaLens}, 2026.
+
+\bibitem{sun2022} H.~Sun \textit{et al.}, ``IDF Diabetes Atlas: Global, regional and country-level diabetes prevalence estimates for 2021 and projections for 2045,'' \textit{Diabetes Res. Clin. Pract.}, vol.~183, p.~109119, 2022, doi: 10.1016/j.diabres.2021.109119.
+
+\bibitem{genitsaridi2026} I.~Genitsaridi \textit{et al.}, ``11th edition of the IDF Diabetes Atlas: Global, regional, and national diabetes prevalence estimates for 2024 and projections for 2050,'' \textit{Lancet Diabetes Endocrinol.}, vol.~14, no.~2, pp.~149--156, 2026, doi: 10.1016/S2213-8587(25)00299-2.
+
+\bibitem{fang2022} M.~Fang, D.~Wang, J.~Coresh, and E.~Selvin, ``Undiagnosed diabetes in U.S. adults: Prevalence and trends,'' \textit{Diabetes Care}, vol.~45, no.~9, pp.~1994--2002, 2022, doi: 10.2337/dc22-0242.
+
+\bibitem{gwira2024} J.~A. Gwira, C.~D. Fryar, and Q.~Gu, ``Prevalence of total, diagnosed, and undiagnosed diabetes in adults: United States, August 2021--August 2023,'' \textit{NCHS Data Brief}, no.~516, 2024, doi: 10.15620/cdc/165794.
+
+\bibitem{crider2026} K.~S. Crider \textit{et al.}, ``Prediabetes, diabetes, and folate status among United States women of reproductive age: NHANES 2011--March 2020,'' \textit{Am. J. Clin. Nutr.}, vol.~123, no.~3, p.~101193, 2026, doi: 10.1016/j.ajcnut.2026.101193.
+
+\bibitem{khokhar2025} P.~B. Khokhar, C.~Gravino, and F.~Palomba, ``Advances in artificial intelligence for diabetes prediction: Insights from a systematic literature review,'' \textit{Artif. Intell. Med.}, vol.~164, p.~103132, 2025, doi: 10.1016/j.artmed.2025.103132.
+
+\bibitem{tasin2023} I.~Tasin, T.~U. Nabil, S.~Islam, and R.~Khan, ``Diabetes prediction using machine learning and explainable AI techniques,'' \textit{Healthc. Technol. Lett.}, vol.~10, no.~1--2, pp.~1--10, 2023, doi: 10.1049/htl2.12039.
+
+\bibitem{feng2023} X.~Feng, Y.~Cai, and R.~Xin, ``Optimizing diabetes classification with a machine learning-based framework,'' \textit{BMC Bioinformatics}, vol.~24, p.~428, 2023, doi: 10.1186/s12859-023-05467-x.
+
+\bibitem{zhangw2025} W.~Zhang \textit{et al.}, ``Enhancing diabetes risk prediction through focal active learning and machine learning models,'' \textit{PLoS One}, vol.~20, no.~7, p.~e0327120, 2025, doi: 10.1371/journal.pone.0327120.
+
+\bibitem{ramesh2021} J.~Ramesh, R.~Aburukba, and A.~Sagahyroon, ``A remote healthcare monitoring framework for diabetes prediction using machine learning,'' \textit{Healthc. Technol. Lett.}, vol.~8, no.~3, pp.~45--57, 2021, doi: 10.1049/htl2.12010.
+
+\bibitem{awan2026} S.~F. Awan \textit{et al.}, ``Explainable diabetes prediction using a stacked ensemble framework,'' \textit{PLoS One}, vol.~21, no.~9, p.~e0352313, 2026, doi: 10.1371/journal.pone.0352313.
+
+\bibitem{khan2026} T.~F. Khan \textit{et al.}, ``A comparative and interpretable machine learning framework for reliable diabetes risk prediction,'' \textit{Sci. Rep.}, 2026, doi: 10.1038/s41598-026-61038-z.
+
+\bibitem{naz2020} H.~Naz and S.~Ahuja, ``Deep learning approach for diabetes prediction using PIMA Indian dataset,'' \textit{J. Diabetes Metab. Disord.}, vol.~19, no.~1, pp.~391--403, 2020, doi: 10.1007/s40200-020-00520-5.
+
+\bibitem{zhouh2023} H.~Zhou, Y.~Xin, and S.~Li, ``A diabetes prediction model based on Boruta feature selection and ensemble learning,'' \textit{BMC Bioinformatics}, vol.~24, p.~224, 2023, doi: 10.1186/s12859-023-05300-5.
+
+\bibitem{garciaordas2021} M.~T. Garc\'{\i}a-Ord\'{a}s \textit{et al.}, ``Diabetes detection using deep learning techniques with oversampling and feature augmentation,'' \textit{Comput. Methods Programs Biomed.}, vol.~202, p.~105968, 2021, doi: 10.1016/j.cmpb.2021.105968.
+
+\bibitem{kanimozhi2021} N.~Kanimozhi and G.~Singaravel, ``Hybrid artificial fish particle swarm optimizer and kernel extreme learning machine for type-II diabetes predictive model,'' \textit{Med. Biol. Eng. Comput.}, vol.~59, no.~4, pp.~841--867, 2021, doi: 10.1007/s11517-021-02333-x.
+
+\bibitem{zhuy2025} Y.~Zhu \textit{et al.}, ``Secretary bird optimization algorithm based on quantum computing and multiple strategies improvement for KELM diabetes classification,'' \textit{Sci. Rep.}, vol.~15, p.~3774, 2025, doi: 10.1038/s41598-025-87285-0.
+
+\bibitem{tunay2022} M.~Tunay, E.~Pashaei, and E.~Pashaei, ``Hybrid hypercube optimization search algorithm and multilayer perceptron neural network for medical data classification,'' \textit{Comput. Intell. Neurosci.}, vol.~2022, p.~1612468, 2022, doi: 10.1155/2022/1612468.
+
+\bibitem{liw2024} W.~Li, Y.~Peng, and K.~Peng, ``Diabetes prediction model based on GA-XGBoost and stacking ensemble algorithm,'' \textit{PLoS One}, vol.~19, no.~9, p.~e0311222, 2024, doi: 10.1371/journal.pone.0311222.
+
+\bibitem{lix2023} X.~Li, J.~Zhang, and F.~Safara, ``Improving the accuracy of diabetes diagnosis applications through a hybrid feature selection algorithm,'' \textit{Neural Process. Lett.}, vol.~55, no.~1, pp.~153--169, 2023, doi: 10.1007/s11063-021-10491-0.
+
+\bibitem{saxena2022} R.~Saxena \textit{et al.}, ``A novel approach for feature selection and classification of diabetes mellitus: Machine learning methods,'' \textit{Comput. Intell. Neurosci.}, vol.~2022, p.~3820360, 2022, doi: 10.1155/2022/3820360.
+
+\bibitem{rahman2025} F.~Rahman \textit{et al.}, ``Diabetes prediction using feature selection algorithms and boosting-based machine learning classifiers,'' \textit{Diagnostics}, vol.~15, no.~20, 2025, doi: 10.3390/diagnostics15202622.
+
+\bibitem{gao2023} W.~Gao \textit{et al.}, ``A two-stage prediction filling method with support vector technologies optimized competitively in stages by grey wolf optimizer and particle swarm optimization for missing fasting blood glucose,'' \textit{Proc. Inst. Mech. Eng. H}, vol.~237, no.~12, pp.~1427--1440, 2023, doi: 10.1177/09544119231206456.
+
+\bibitem{thukral2019} S.~Thukral and V.~Rana, ``Versatility of fuzzy logic in chronic diseases: A review,'' \textit{Med. Hypotheses}, vol.~122, pp.~150--156, 2019, doi: 10.1016/j.mehy.2018.11.017.
+
+\bibitem{dehdar2022} S.~Dehdar Karsidani \textit{et al.}, ``Intelligent prediction of major adverse cardiovascular events (MACCE) following percutaneous coronary intervention using ANFIS-PSO model,'' \textit{BMC Cardiovasc. Disord.}, vol.~22, p.~389, 2022, doi: 10.1186/s12872-022-02825-0.
+
+\bibitem{vanveen2022} R.~van Veen \textit{et al.}, ``FDG-PET combined with learning vector quantization allows classification of neurodegenerative diseases and reveals the trajectory of idiopathic REM sleep behavior disorder,'' \textit{Comput. Methods Programs Biomed.}, vol.~225, p.~107042, 2022, doi: 10.1016/j.cmpb.2022.107042.
+
+\bibitem{brandhof2025} E.~L. van den Brandhof \textit{et al.}, ``Explainable machine learning for movement disorders: Classification of tremor and myoclonus,'' \textit{Comput. Biol. Med.}, vol.~192, p.~110180, 2025, doi: 10.1016/j.compbiomed.2025.110180.
+
+\bibitem{liy2025} Y.~Li \textit{et al.}, ``Machine learning-based risk predictive models for diabetic kidney disease in type 2 diabetes mellitus patients: A systematic review and meta-analysis,'' \textit{Front. Endocrinol.}, vol.~16, p.~1495306, 2025, doi: 10.3389/fendo.2025.1495306.
+
+\bibitem{liwang2025} Y.~Li and B.~Wang, ``Machine learning-based prediction of atherosclerotic cardiovascular disease risk in adults with diabetes or prediabetes,'' \textit{BMC Cardiovasc. Disord.}, vol.~26, p.~14, 2025, doi: 10.1186/s12872-025-05247-w.
+
+\bibitem{bai2026} Q.~Bai \textit{et al.}, ``Advanced prediction of heart failure risk in elderly diabetic and hypertensive patients using nine machine learning models and novel composite indices: Insights from NHANES 2003--2016,'' \textit{Eur. J. Prev. Cardiol.}, vol.~33, no.~1, pp.~53--63, 2026, doi: 10.1093/eurjpc/zwaf081.
+
+\bibitem{zhangy2025} Y.~Zhang \textit{et al.}, ``Development and external validation of machine-learning based models to predict diabetic foot ulcer in diabetes population,'' \textit{Front. Endocrinol.}, vol.~16, p.~1692917, 2025, doi: 10.3389/fendo.2025.1692917.
+
+\bibitem{zhug2025} G.~Zhu \textit{et al.}, ``Machine learning models for predicting metabolic dysfunction-associated steatotic liver disease prevalence using basic demographic and clinical characteristics,'' \textit{J. Transl. Med.}, vol.~23, p.~381, 2025, doi: 10.1186/s12967-025-06387-5.
+
+\bibitem{leeh2025} H.~Lee \textit{et al.}, ``Prediction model for type 2 diabetes mellitus and its association with mortality using machine learning in three independent cohorts from South Korea, Japan, and the UK: A model development and validation study,'' \textit{EClinicalMedicine}, vol.~80, p.~103069, 2025, doi: 10.1016/j.eclinm.2025.103069.
+
+\bibitem{bernett2024} J.~Bernett \textit{et al.}, ``Guiding questions to avoid data leakage in biological machine learning applications,'' \textit{Nat. Methods}, vol.~21, no.~8, pp.~1444--1453, 2024, doi: 10.1038/s41592-024-02362-y.
+
+\bibitem{collins2024} G.~S. Collins \textit{et al.}, ``TRIPOD+AI statement: Updated guidance for reporting clinical prediction models that use regression or machine learning methods,'' \textit{BMJ}, vol.~385, p.~e078378, 2024, doi: 10.1136/bmj-2023-078378.
+
+\bibitem{balasubramanyam2021} A.~Balasubramanyam, ``Defining and classifying new subgroups of diabetes,'' \textit{Annu. Rev. Med.}, vol.~72, pp.~63--74, 2021, doi: 10.1146/annurev-med-050219-034524.
+
+\bibitem{ordonez2023} N.~E. Ordo\~{n}ez-Guillen \textit{et al.}, ``Machine learning based study for the classification of type 2 diabetes mellitus subtypes,'' \textit{BioData Min.}, vol.~16, p.~24, 2023, doi: 10.1186/s13040-023-00340-2.
+
+\bibitem{christodoulou2019} E.~Christodoulou \textit{et al.}, ``A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models,'' \textit{J. Clin. Epidemiol.}, vol.~110, pp.~12--22, 2019, doi: 10.1016/j.jclinepi.2019.02.004.
+
+\bibitem{camaolivares2025} A.~Cama-Olivares \textit{et al.}, ``Systematic review and meta-analysis of machine learning models for acute kidney injury risk classification,'' \textit{J. Am. Soc. Nephrol.}, vol.~36, no.~10, pp.~1969--1983, 2025, doi: 10.1681/ASN.0000000702.
+
+\bibitem{park2023} A.~Park and S.~Nam, ``miRDM-rfGA: Genetic algorithm-based identification of a miRNA set for detecting type 2 diabetes,'' \textit{BMC Med. Genomics}, vol.~16, p.~195, 2023, doi: 10.1186/s12920-023-01636-2.
+
+\bibitem{kwiendacz2025} H.~Kwiendacz \textit{et al.}, ``Predicting major adverse cardiac events in diabetes and chronic kidney disease: A machine learning study from the Silesia Diabetes-Heart Project,'' \textit{Cardiovasc. Diabetol.}, vol.~24, p.~76, 2025, doi: 10.1186/s12933-025-02615-w.
 
 \end{thebibliography}
 
