@@ -228,7 +228,7 @@ Missing: diastolic BP & 4.6\% & 2.2\% \\
 \end{figure*}
 
 \subsection{Why the merged data is difficult}
-The merged data has every property the course brief asks for in a difficult, noisy dataset. Two cohorts were measured 20 to 30 years apart. Seven measurements are missing for every Pima patient and two for every NHANES patient. The overall prevalence is 14.8\%, but it is 34.9\% in Pima and 5.2\% in NHANES, so the source alone separates the classes with an AUC of 0.758. A model can therefore score well by recognising the cohort. We report the NHANES-only AUC next to every pooled AUC, and Section~\ref{sec:transfer} tests the source effect directly.
+The merged data is hard for several reasons. Two cohorts were measured 20 to 30 years apart. Seven measurements are missing for every Pima patient and two for every NHANES patient. The overall prevalence is 14.8\%, but it is 34.9\% in Pima and 5.2\% in NHANES, so the source alone separates the classes with an AUC of 0.758. A model can therefore score well by recognising the cohort. We report the NHANES-only AUC next to every pooled AUC, and Section~\ref{sec:transfer} tests the source effect directly.
 
 \subsection{Evaluation protocol}
 \label{sec:protocol}
@@ -262,8 +262,7 @@ Python 3.13 with NumPy 2.3, pandas 3.1, scikit-learn 1.9.1, SciPy 1.18 and umap-
 \label{sec:model}
 %======================================================================
 
-The proposed model is a nested metaheuristic tuning framework (Fig.~\ref{fig:design}, right). Each of five neural and neuro-fuzzy classifiers is wrapped in a tuner object that, given an outer training fold, decodes candidate hyperparameter vectors from the unit cube, scores each by inner 3-fold cross-validated AUC, and refits the best setting on the whole outer training fold. The tuner is a parameter of the wrapper, so PSO, the GA, random search and the untuned default run with the same classifier code, objective, folds and budget, and any difference between them is caused by the search itself. The classifiers are described first, then the search space and the three searchers, then the study that compares the searchers over seeds.
-
+The proposed model is a nested metaheuristic tuning framework (Fig.~\ref{fig:design}, right). Each of five neural and neuro-fuzzy classifiers is wrapped in a tuner object that, given an outer training fold, decodes candidate hyperparameter vectors from the unit cube, scores each by inner 3-fold cross-validated AUC, and refits the best setting on the whole outer training fold. The tuner is a parameter of the wrapper, so PSO, the GA, random search and the untuned default run with the same classifier code, objective, folds and budget, and any difference between them is caused by the search itself. 
 \subsection{Classifiers}
 \textbf{RBF network.} K-means places $K$ centres $\mathbf{c}_k$; the hidden layer computes
 \begin{equation}
@@ -353,7 +352,7 @@ ANFIS & rules 2--12; rate $10^{-3}$--0.1 (log); ridge $10^{-4}$--1 (log) \\
 \end{algorithm}
 
 \subsection{Search-quality study}
-The nested runs use one seed per fold, so differences mix searcher quality with fold noise. To compare the searchers themselves we fixed one objective (the inner 3-fold AUC on the training part of outer fold 1) and ran PSO, GA and random search with seeds 0 to 9 at the same budget, for the RBF network and LVQ, the two models the course brief names for metaheuristic tuning. Paired seeds were compared with Wilcoxon signed-rank tests \cite{wilcoxon1945}.
+The nested runs use one seed per fold, so differences mix searcher quality with fold noise. To compare the searchers themselves we fixed one objective (the inner 3-fold AUC on the training part of outer fold 1) and ran PSO, GA and random search with seeds 0 to 9 at the same budget, for the RBF network and LVQ, the two models most often paired with PSO or a GA in the related work (Section~\ref{sec:related}). Paired seeds were compared with Wilcoxon signed-rank tests \cite{wilcoxon1945}.
 
 %======================================================================
 \section{Experimental Results}
@@ -511,11 +510,11 @@ MLP & default & 0.849 $\pm$ 0.035 & 0.772 & 0.806 & 0.860 $\pm$ 0.015 & 0.235 & 
 
 \textbf{Overfitting defaults.} The default Elman network (16 hidden units, three feedback steps, 300 epochs, L2 penalty $10^{-3}$) reaches a training AUC of 0.994 and a CV AUC of 0.867, a gap of 0.128. Default ANFIS behaves the same way (0.965 against 0.860). PSO closed both gaps, to 0.005 and 0.028, and raised CV AUC by 0.051 and 0.044. For the Elman network it chose an L2 penalty 18 to 100 times larger than the default in every fold; for ANFIS it chose the smallest premise learning rate in the range and, in four of five folds, two to five rules instead of six.
 
-\textbf{Underfitting default.} The default MLP with early stopping stops so early that it predicts almost everyone as negative: recall 0.146 and F1 0.235 at threshold 0.5, with training and CV AUC both at 0.849. This is underfitting. PSO fixed it by choosing learning rates of 0.009 to 0.1 instead of the default 0.001, which raised CV AUC by 0.065 to 0.914.
+\textbf{Underfitting default.} The default MLP with early stopping stops so early that it predicts almost everyone as negative: recall 0.146 and F1 0.235 at threshold 0.5, with training and CV AUC both at 0.849, the signature of underfitting. PSO fixed it by choosing learning rates of 0.009 to 0.1 instead of the default 0.001, which raised CV AUC by 0.065 to 0.914.
 
-\textbf{Well-specified defaults.} The RBF network gains 0.017 from any of the three searchers. PSO widened the kernels (width factor 2.1 to 3.7 against the default 1.0), moved the output penalty to its upper bound ($C=100$) in every fold, and used 20 to 80 centres (Fig.~\ref{fig:params}). The default LVQ (three prototypes per class) is already close to its best: PSO adds 0.004, while GA and random search lose 0.006 and 0.007 on the outer folds although they score higher on their inner folds. That is selection noise, which the nested design makes visible.
+\textbf{Well-specified defaults.} The RBF network gains 0.017 from any of the three searchers. PSO widened the kernels (width factor 2.1 to 3.7 against the default 1.0), moved the output penalty to its upper bound ($C=100$) in every fold, and used 20 to 80 centres (Fig.~\ref{fig:params}). The default LVQ (three prototypes per class) is already close to its best: PSO adds 0.004, while GA and random search lose 0.006 and 0.007 on the outer folds although they score higher on their inner folds, a case of selection noise that a non-nested design would have hidden.
 
-\textbf{Against the linear baseline.} Logistic regression ties the best tuned networks: the top three entries lie within 0.0003 AUC. By the pre-registered tie rule (NHANES-only AUC, then simplicity) logistic regression is the finalist. The F1 scores at threshold 0.5 are low for all models (0.47 to 0.64) because the overall prevalence is 15\%; Section~\ref{sec:test} reports the screening threshold.
+\textbf{Against the linear baseline.} Logistic regression ties the best tuned networks: the top three entries lie within 0.0003 AUC. By the pre-set tie rule (NHANES-only AUC, then simplicity) logistic regression is the finalist. The F1 scores at threshold 0.5 are low for all models (0.47 to 0.64) because the overall prevalence is 15\%; Section~\ref{sec:test} reports the screening threshold.
 
 \begin{figure*}[!t]
 \centering
@@ -539,7 +538,7 @@ MLP & default & 0.849 $\pm$ 0.035 & 0.772 & 0.806 & 0.860 $\pm$ 0.015 & 0.235 & 
 \end{figure}
 
 \subsection{What the searchers chose}
-Table~\ref{tab:chosen} lists the settings chosen in the five outer folds for the two models the brief names. For the RBF network PSO moved the output penalty to its upper bound in every fold and always widened the kernels, but the number of centres ranged from 20 to 80 with similar outer AUC, so the objective is flat along that axis. For LVQ all three searchers agreed on two or three prototypes per class, the default's value, and differed mainly in the learning rate (0.005 to 0.11), which explains why tuning could not improve on the default.
+Table~\ref{tab:chosen} lists the settings chosen in the five outer folds for the RBF network and LVQ, with the other tuned models below them. For the RBF network PSO moved the output penalty to its upper bound in every fold and always widened the kernels, but the number of centres ranged from 20 to 80 with similar outer AUC, so the objective is flat along that axis. For LVQ all three searchers agreed on two or three prototypes per class, the default's value, and differed mainly in the learning rate (0.005 to 0.11), which explains why tuning could not improve on the default.
 
 \begin{table}[!tb]
 \centering
@@ -766,7 +765,7 @@ Phase 1 \cite{phase1} & Pima, locked test & LR test AUC 0.811 \\
 %======================================================================
 
 \subsection{What metaheuristic tuning buys}
-On this data tuning is worth doing, for a specific reason. PSO, GA and random search all repaired defaults that were badly matched to 1,500 training patients with 16 inputs: an Elman network and an ANFIS that memorized the training folds, and an MLP that stopped training too early. Those repairs were worth 0.044 to 0.065 AUC. Fig.~\ref{fig:cost} shows that the largest gains came from these repairs and did not grow with search time. Once a model was reasonably specified, the choice of searcher mattered little. PSO was better than the GA and random search for the RBF network by 0.001 to 0.002 inner AUC, a statistically clear but practically small difference, and no searcher helped LVQ. A study that reports a large gain from a metaheuristic without an untuned control and a random-search control cannot tell these two effects apart, and our design was built to separate them.
+On this data, tuning paid off mainly by repairing poor defaults. PSO, GA and random search all repaired defaults that were badly matched to 1,500 training patients with 16 inputs: an Elman network and an ANFIS that memorized the training folds, and an MLP that stopped training too early. Those repairs were worth 0.044 to 0.065 AUC, and Fig.~\ref{fig:cost} shows that they did not grow with search time. Once a model was reasonably specified, the choice of searcher mattered little. PSO was better than the GA and random search for the RBF network by 0.001 to 0.002 inner AUC, a statistically clear but practically small difference, and no searcher helped LVQ. A study that reports a large gain from a metaheuristic without an untuned control and a random-search control cannot tell these two effects apart.
 
 \subsection{Why a linear model ties the networks}
 Logistic regression matched the best tuned networks on CV, on the test set and within NHANES, and transferred between cohorts far better. The univariate analysis explains part of this: 2-hour glucose alone has an AUC of 0.86, and the remaining signal is spread over a few roughly monotone risk factors (age, waist, BMI). The exhaustive search confirms it: three measurements and the source flag reach 0.920. A network has little nonlinear structure to exploit, and its extra capacity mostly fits cohort-specific detail that does not transfer, as the external validation shows. The result agrees with a systematic review of 71 clinical prediction studies that found no performance benefit of machine learning over logistic regression \cite{christodoulou2019}, and with the wide use of logistic regression in recent clinical risk models \cite{camaolivares2025}.
