@@ -12,6 +12,7 @@ Team: Ziad Elsayed Fouad, Mohamed Adham Elhadidi, Mohamed Hussien Kamal.
 | Notebook | [`phase1.ipynb`](phase1.ipynb) | [`phase2.ipynb`](phase2.ipynb) |
 | IEEE paper | [`paper/PimaLens_IEEE_Paper.pdf`](paper/PimaLens_IEEE_Paper.pdf) | [`paper/phase2/pimalens2_ieee.tex`](paper/phase2/pimalens2_ieee.tex) |
 | Documentation | [`docs/PimaLens_Phase1_Technical_Documentation.pdf`](docs/PimaLens_Phase1_Technical_Documentation.pdf) | [`docs/PimaLens_Phase2_Technical_Documentation.pdf`](docs/PimaLens_Phase2_Technical_Documentation.pdf) |
+| Full documentation (both phases) | [`docs/Diabetes_Screening_Full_Project_Documentation.pdf`](docs/Diabetes_Screening_Full_Project_Documentation.pdf) | same file |
 | Report / slides | [`docs/phase1_report.html`](docs/phase1_report.html) | [`presentation/`](presentation/) |
 
 ## Phase 1: Pima Indians only
