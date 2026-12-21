@@ -10,10 +10,6 @@ Team: Ziad Elsayed Fouad, Mohamed Adham Elhadidi, Mohamed Hussien Kamal.
 | | Phase 1 | Phase 2 |
 |---|---|---|
 | Notebook | [`phase1.ipynb`](phase1.ipynb) | [`phase2.ipynb`](phase2.ipynb) |
-| IEEE paper | [`paper/PimaLens_IEEE_Paper.pdf`](paper/PimaLens_IEEE_Paper.pdf) | [`paper/phase2/pimalens2_ieee.tex`](paper/phase2/pimalens2_ieee.tex) |
-| Documentation | [`docs/PimaLens_Phase1_Technical_Documentation.pdf`](docs/PimaLens_Phase1_Technical_Documentation.pdf) | [`docs/PimaLens_Phase2_Technical_Documentation.pdf`](docs/PimaLens_Phase2_Technical_Documentation.pdf) |
-| Full documentation (both phases) | [`docs/Diabetes_Screening_Full_Project_Documentation.pdf`](docs/Diabetes_Screening_Full_Project_Documentation.pdf) | same file |
-| Report / slides | [`docs/phase1_report.html`](docs/phase1_report.html) | [`presentation/`](presentation/) |
 
 ## Phase 1: Pima Indians only
 
@@ -37,7 +33,7 @@ Phase 2 stacks the Pima data with **1,604 women aged 21 or older from NHANES 200
 | Best model? | Logistic regression ties the best tuned networks: CV AUC 0.918, **test AUC 0.910** (95% CI 0.874–0.943), accuracy 89.5%; 55 of 71 diabetics found at the screening threshold. |
 | Does it transfer between cohorts? | Trained on NHANES and tested on Pima, logistic regression loses 0.056 AUC; the networks lose 0.13–0.20. |
 
-📄 **Paper:** [`paper/phase2/pimalens2_ieee.tex`](paper/phase2/pimalens2_ieee.tex) · **Documentation:** [`docs/PimaLens_Phase2_Technical_Documentation.pdf`](docs/PimaLens_Phase2_Technical_Documentation.pdf) · **Notebook:** [`phase2.ipynb`](phase2.ipynb) · **Models (from scratch):** [`phase2_models.py`](phase2_models.py) · **Slides:** [`presentation/`](presentation/)
+**Notebook:** [`phase2.ipynb`](phase2.ipynb) · **Models (from scratch):** [`phase2_models.py`](phase2_models.py)
 
 The merged file is rebuilt from the 24 raw CDC files by [`data/build_merged.py`](data/build_merged.py). HbA1c, fasting glucose and the diagnosis question define the NHANES label and are never used as inputs.
 
@@ -83,16 +79,12 @@ Re-estimated honestly with nested cross-validation, the old pipeline scores **75
 ├── phase1.ipynb                     # Phase 1 executed notebook
 ├── phase2.ipynb                     # Phase 2 executed notebook (merged cohort, tuned networks)
 ├── phase2_models.py                 # RBF, LVQ1, Elman, ANFIS, FCM, SOM, PSO/GA tuners
-├── paper/                           # IEEE papers (Phase 1 PDF + source, Phase 2 source + figures)
-├── presentation/                    # Phase 2 slides and video script
-├── docs/                            # technical documentation PDFs (both phases) and the Phase 1 report
 ├── data/
 │   ├── pima_indians_diabetes.csv    # verified raw data (768 patients)
 │   ├── nhanes_2005_2006/, nhanes_2007_2008/  # raw CDC .xpt files
 │   ├── build_merged.py              # builds merged_pima_nhanes.csv
 │   └── provenance/                  # OpenML ARFF + metadata, UCI mirror, pima.info
-├── results/                         # CSV tables written by the notebook
-├── archive/                         # the original notebook and documentation, kept as evidence
+├── results/                         # CSV tables written by the notebooks
 └── requirements.txt                 # exact package versions
 ```
 
